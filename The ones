@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Tetris Sederhana</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #1f2833, #0a0e13);
+            font-family: 'Poppins', sans-serif;
+            color: #ecf0f1;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        #game-container {
+            position: relative;
+            display: flex;
+            background-color: rgba(33, 47, 60, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(44, 62, 80, 0.5);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            gap: 30px;
+            z-index: 1;
+        }
+
+        .game-board-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-board-container h3 {
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+        }
+
+        canvas {
+            background-color: #2c3e50;
+            border: 4px solid #34495e;
+            border-radius: 12px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #game-info {
+            width: 200px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            color: #e6e6e6;
+        }
+        
+        #game-info h2 {
+            font-size: 3em;
+            font-weight: 700;
+            background: linear-gradient(45deg, #e74c3c, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .info-box {
+            background-color: rgba(44, 62, 80, 0.5);
+            border: 2px solid rgba(52, 73, 94, 0.5);
+            border-radius: 12px;
+            padding: 15px;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .info-box p {
+            margin: 8px 0;
+            font-size: 1.1em;
+        }
+
+        #playerScore, #playerLines {
+            font-weight: 600;
+            font-size: 1.6em;
+            color: #2ecc71;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        #playerPowerupStatus {
+            font-size: 1.1em;
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        #next-piece-container {
+            margin-bottom: 20px;
+        }
+
+        #next-piece-canvas {
+            background-color: #1f2833;
+            border: 1px solid #34495e;
+            border-radius: 8px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .button {
+            padding: 14px 28px;
+            font-size: 1.1em;
+            font-weight: 600;
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #27ae60;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #27ae60;
+        }
+
+        #gemini-tip-button {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            box-shadow: 0 6px 0 #2980b9;
+            margin-top: 20px;
+        }
+        #gemini-tip-button:active {
+            box-shadow: 0 2px 0 #2980b9;
+        }
+
+        #game-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4em;
+            font-weight: 700;
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.8);
+            display: none;
+            z-index: 10;
+            white-space: nowrap;
+        }
+
+        #power-up-message {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2em;
+            color: #f39c12;
+            text-shadow: 2px 2px 0 #000;
+            display: none;
+        }
+        
+        #tip-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(44, 62, 80, 0.9), rgba(26, 36, 48, 0.9));
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            display: none;
+            z-index: 20;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        #tip-modal h3 {
+            margin-top: 0;
+            text-align: center;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #3498db;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        #tip-modal-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 1.1em;
+            color: #f0f0f0;
+        }
+
+        #close-tip-modal {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            box-shadow: 0 6px 0 #c0392b;
+            margin-top: 25px;
+        }
+        #close-tip-modal:active {
+            box-shadow: 0 2px 0 #c0392b;
+        }
+
+        #loading-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            color: #f39c12;
+            text-shadow: 2px 2px 0 #000;
+            display: none;
+            z-index: 20;
+            white-space: nowrap;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -60%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div class="game-board-container">
+            <h3>Pemain</h3>
+            <canvas id="playerCanvas" width="200" height="400"></canvas>
+        </div>
+        
+        <div id="game-info">
+            <h2>TETRIS</h2>
+            <div id="next-piece-container" class="info-box">
+                <p>Berikutnya:</p>
+                <canvas id="next-piece-canvas" width="80" height="80"></canvas>
+            </div>
+            <div class="info-box">
+                <p id="playerScore">Skor: 0</p>
+                <p id="playerLines">Garis: 0</p>
+                <p id="playerPowerupStatus">Power-up: Tiada</p>
+            </div>
+            <div id="controls-box" class="info-box">
+                <p>Kontrol:</p>
+                <p>Panah Kiri / A: Kiri</p>
+                <p>Panah Kanan / D: Kanan</p>
+                <p>Panah Bawah / S: Bawah</p>
+                <p>Panah Atas / W: Putar</p>
+                <p>Spasi: Jatuhan Keras</p>
+            </div>
+            <button id="gemini-tip-button" class="button">Minta Petua Strategi ✨</button>
+            <button id="startButton" class="button">Mula</button>
+        </div>
+
+        <div class="game-board-container">
+            <h3>AI</h3>
+            <canvas id="aiCanvas" width="200" height="400"></canvas>
+        </div>
+    </div>
+    <div id="game-message">GAME OVER</div>
+    <div id="power-up-message"></div>
+    <div id="loading-message">Meminta petua...</div>
+
+    <!-- Modal untuk Petua -->
+    <div id="tip-modal">
+        <h3>Petua Strategi Gemini</h3>
+        <p id="tip-modal-content">Loading...</p>
+        <button id="close-tip-modal" class="button">Tutup</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const playerCanvas = document.getElementById('playerCanvas');
+            const playerCtx = playerCanvas.getContext('2d');
+            const aiCanvas = document.getElementById('aiCanvas');
+            const aiCtx = aiCanvas.getContext('2d');
+            const nextCanvas = document.getElementById('next-piece-canvas');
+            const nextCtx = nextCanvas.getContext('2d');
+            const playerScoreElement = document.getElementById('playerScore');
+            const playerLinesElement = document.getElementById('playerLines');
+            const playerPowerupStatusElement = document.getElementById('playerPowerupStatus');
+            const startButton = document.getElementById('startButton');
+            const geminiTipButton = document.getElementById('gemini-tip-button');
+            const messageElement = document.getElementById('game-message');
+            const powerupMessageElement = document.getElementById('power-up-message');
+            const tipModal = document.getElementById('tip-modal');
+            const tipModalContent = document.getElementById('tip-modal-content');
+            const closeTipModalButton = document.getElementById('close-tip-modal');
+            const loadingMessage = document.getElementById('loading-message');
+
+            const COLS = 10;
+            const ROWS = 20;
+            const BLOCK_SIZE = 20;
+
+            const SHAPES = [
+                // I
+                [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+                // J
+                [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+                // L
+                [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+                // O
+                [[1, 1], [1, 1]],
+                // S
+                [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+                // T
+                [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+                // Z
+                [[1, 1, 0], [0, 1, 1], [0, 0, 0]]
+            ];
+
+            const BASE_COLORS = [
+                '#00d4ff', '#1f53e6', '#ff8c00', '#f4e300', '#32cd32', '#9370db', '#ff4d4d'
+            ];
+            const POWERUP_COLOR = '#ffdb00';
+            
+            // Game state object
+            const gameState = {
+                state: 'start', // 'start', 'playing', 'game_over'
+                lastTime: 0,
+                commonPieceQueue: [],
+                player: null,
+                ai: null
+            };
+
+            // Main game logic class
+            class TetrisGame {
+                constructor(canvas, ctx, isAI) {
+                    this.canvas = canvas;
+                    this.ctx = ctx;
+                    this.isAI = isAI;
+                    this.board = [];
+                    this.currentPiece = null;
+                    this.currentX = 0;
+                    this.currentY = 0;
+                    this.score = 0;
+                    this.lines = 0;
+                    this.dropCounter = 0;
+                    this.dropInterval = 1000;
+                    this.hasPowerup = false;
+                }
+
+                createBoard() {
+                    this.board = [];
+                    for (let row = 0; row < ROWS; row++) {
+                        this.board.push(new Array(COLS).fill(0));
+                    }
+                }
+
+                getRandomPiece() {
+                    const randIndex = Math.floor(Math.random() * SHAPES.length);
+                    const isPowerupPiece = Math.random() < 0.1;
+                    return {
+                        shape: SHAPES[randIndex],
+                        color: isPowerupPiece ? POWERUP_COLOR : BASE_COLORS[randIndex],
+                        isPowerup: isPowerupPiece
+                    };
+                }
+
+                // New drawBlock function with radial gradient for shiny, 3D effect
+                drawBlock(x, y, color) {
+                    // Create a subtle shadow
+                    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+                    this.ctx.fillRect(x * BLOCK_SIZE + 2, y * BLOCK_SIZE + 2, BLOCK_SIZE, BLOCK_SIZE);
+
+                    // Create the radial gradient for the "gel" effect
+                    const gradient = this.ctx.createRadialGradient(
+                        x * BLOCK_SIZE + BLOCK_SIZE * 0.3, y * BLOCK_SIZE + BLOCK_SIZE * 0.3, BLOCK_SIZE * 0.1,
+                        x * BLOCK_SIZE + BLOCK_SIZE * 0.5, y * BLOCK_SIZE + BLOCK_SIZE * 0.5, BLOCK_SIZE * 0.8
+                    );
+                    
+                    const hexToRgb = (hex) => {
+                        const r = parseInt(hex.slice(1, 3), 16);
+                        const g = parseInt(hex.slice(3, 5), 16);
+                        const b = parseInt(hex.slice(5, 7), 16);
+                        return { r, g, b };
+                    };
+                    
+                    const rgb = hexToRgb(color);
+                    const lightColor = `rgba(${rgb.r + 50}, ${rgb.g + 50}, ${rgb.b + 50}, 1)`;
+                    const darkColor = `rgba(${rgb.r * 0.6}, ${rgb.g * 0.6}, ${rgb.b * 0.6}, 1)`;
+
+                    gradient.addColorStop(0, '#fff'); // Highlight
+                    gradient.addColorStop(0.3, lightColor);
+                    gradient.addColorStop(0.7, color);
+                    gradient.addColorStop(1, darkColor);
+
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.fillRect(x * BLOCK_SIZE, y * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+
+                    // Add a border
+                    this.ctx.strokeStyle = '#2c3e50';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.strokeRect(x * BLOCK_SIZE, y * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+                }
+
+                draw() {
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    // Draw board
+                    for (let row = 0; row < ROWS; row++) {
+                        for (let col = 0; col < COLS; col++) {
+                            if (this.board[row][col]) {
+                                this.drawBlock(col, row, this.board[row][col]);
+                            }
+                        }
+                    }
+                    // Draw current piece
+                    if (this.currentPiece) {
+                        this.currentPiece.shape.forEach((row, y) => {
+                            row.forEach((value, x) => {
+                                if (value) {
+                                    this.drawBlock(this.currentX + x, this.currentY + y, this.currentPiece.color);
+                                }
+                            });
+                        });
+                    }
+                }
+
+                checkCollision(x, y, shape) {
+                    for (let row = 0; row < shape.length; row++) {
+                        for (let col = 0; col < shape[row].length; col++) {
+                            if (shape[row][col] !== 0) {
+                                const newX = x + col;
+                                const newY = y + row;
+                                if (newX < 0 || newX >= COLS || newY >= ROWS || (newY >= 0 && this.board[newY][newX] !== 0)) {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                    return false;
+                }
+
+                mergePiece() {
+                    let gainedPowerup = false;
+                    this.currentPiece.shape.forEach((row, y) => {
+                        row.forEach((value, x) => {
+                            if (value) {
+                                this.board[this.currentY + y][this.currentX + x] = this.currentPiece.color;
+                                if (this.currentPiece.isPowerup) {
+                                    gainedPowerup = true;
+                                }
+                            }
+                        });
+                    });
+                    if (gainedPowerup) {
+                        this.hasPowerup = true;
+                        if (!this.isAI) {
+                            playerPowerupStatusElement.textContent = "Power-up: Tersedia";
+                            showMessage("Power-up Diperoleh!", 1000, powerupMessageElement);
+                        }
+                    }
+                }
+
+                rotatePiece() {
+                    const shape = this.currentPiece.shape;
+                    const newShape = shape[0].map((val, index) => shape.map(row => row[index]).reverse());
+                    if (!this.checkCollision(this.currentX, this.currentY, newShape)) {
+                        this.currentPiece.shape = newShape;
+                    }
+                }
+
+                clearLines() {
+                    let linesCleared = 0;
+                    for (let row = ROWS - 1; row >= 0; row--) {
+                        if (this.board[row].every(cell => cell !== 0)) {
+                            this.board.splice(row, 1);
+                            this.board.unshift(new Array(COLS).fill(0));
+                            linesCleared++;
+                            this.lines++;
+                            row++; 
+                        }
+                    }
+                    if (linesCleared > 0) {
+                        this.score += linesCleared * 100;
+                        if (this.lines % 10 === 0) {
+                            this.dropInterval -= 50;
+                            if (this.dropInterval < 100) this.dropInterval = 100;
+                        }
+                    }
+                }
+
+                newPiece(piece) {
+                    this.currentPiece = piece;
+                    this.currentX = Math.floor(COLS / 2) - Math.floor(this.currentPiece.shape[0].length / 2);
+                    this.currentY = -1;
+                    if (this.checkCollision(this.currentX, this.currentY, this.currentPiece.shape)) {
+                        gameState.state = 'game_over';
+                        messageElement.style.display = 'block';
+                        messageElement.textContent = 'GAME OVER';
+                        startButton.textContent = 'Mula Lagi';
+                        startButton.style.display = 'block';
+                    }
+                }
+
+                dropPiece() {
+                    if (!this.checkCollision(this.currentX, this.currentY + 1, this.currentPiece.shape)) {
+                        this.currentY++;
+                        return false;
+                    } else {
+                        this.mergePiece();
+                        this.clearLines();
+                        this.newPiece(gameState.commonPieceQueue.shift());
+                        gameState.commonPieceQueue.push(this.getRandomPiece());
+                        drawNextPiece();
+                        return true;
+                    }
+                }
+
+                hardDrop() {
+                    if(this.hasPowerup && !this.isAI) {
+                        // Activate power-up: clear all lines on the board
+                        for(let row = 0; row < ROWS; row++) {
+                            this.board[row].fill(0);
+                        }
+                        this.lines += ROWS;
+                        this.score += ROWS * 100;
+                        this.hasPowerup = false;
+                        playerPowerupStatusElement.textContent = "Power-up: Tiada";
+                        showMessage("BOM GARIS!", 1500, powerupMessageElement);
+                        this.newPiece(gameState.commonPieceQueue.shift());
+                        gameState.commonPieceQueue.push(this.getRandomPiece());
+                        drawNextPiece();
+                        return;
+                    }
+
+                    while (!this.dropPiece()) {}
+                }
+            }
+            
+            function drawNextPiece() {
+                nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+                const nextPiece = gameState.commonPieceQueue[0];
+                const pieceSize = nextPiece.shape.length;
+                const startX = (nextCanvas.width - pieceSize * BLOCK_SIZE * 0.8) / 2;
+                const startY = (nextCanvas.height - pieceSize * BLOCK_SIZE * 0.8) / 2;
+                
+                // Draw next piece using the new drawBlock function
+                nextPiece.shape.forEach((row, y) => {
+                    row.forEach((value, x) => {
+                        if (value) {
+                            drawNextBlock(x * BLOCK_SIZE * 0.8, y * BLOCK_SIZE * 0.8, nextPiece.color);
+                        }
+                    });
+                });
+            }
+
+            // New function to draw blocks on the next piece canvas
+            function drawNextBlock(x, y, color) {
+                const gradient = nextCtx.createRadialGradient(
+                    x + BLOCK_SIZE * 0.8 * 0.3, y + BLOCK_SIZE * 0.8 * 0.3, BLOCK_SIZE * 0.8 * 0.1,
+                    x + BLOCK_SIZE * 0.8 * 0.5, y + BLOCK_SIZE * 0.8 * 0.5, BLOCK_SIZE * 0.8 * 0.8
+                );
+                
+                const hexToRgb = (hex) => {
+                    const r = parseInt(hex.slice(1, 3), 16);
+                    const g = parseInt(hex.slice(3, 5), 16);
+                    const b = parseInt(hex.slice(5, 7), 16);
+                    return { r, g, b };
+                };
+                
+                const rgb = hexToRgb(color);
+                const lightColor = `rgb(${rgb.r + 50}, ${rgb.g + 50}, ${rgb.b + 50})`;
+                const darkColor = `rgb(${rgb.r * 0.6}, ${rgb.g * 0.6}, ${rgb.b * 0.6})`;
+
+                gradient.addColorStop(0, '#fff'); // Highlight
+                gradient.addColorStop(0.3, lightColor);
+                gradient.addColorStop(0.7, color);
+                gradient.addColorStop(1, darkColor);
+
+                nextCtx.fillStyle = gradient;
+                nextCtx.fillRect(x, y, BLOCK_SIZE * 0.8, BLOCK_SIZE * 0.8);
+
+                nextCtx.strokeStyle = '#2c3e50';
+                nextCtx.lineWidth = 1;
+                nextCtx.strokeRect(x, y, BLOCK_SIZE * 0.8, BLOCK_SIZE * 0.8);
+            }
+
+            // AI Logic
+            function aiMove() {
+                const currentPiece = gameState.ai.currentPiece;
+                const bestMove = findBestMove(currentPiece.shape, gameState.ai.board);
+                
+                if (bestMove) {
+                    gameState.ai.currentPiece.shape = bestMove.shape;
+                    gameState.ai.currentX = bestMove.x;
+                    gameState.ai.hardDrop();
+                }
+            }
+            
+            function findBestMove(initialShape, board) {
+                let bestScore = -Infinity;
+                let bestMove = null;
+
+                for (let rotation = 0; rotation < 4; rotation++) {
+                    let rotatedShape = initialShape;
+                    for (let i = 0; i < rotation; i++) {
+                        rotatedShape = rotatedShape[0].map((val, index) => rotatedShape.map(row => row[index]).reverse());
+                    }
+
+                    for (let x = -rotatedShape[0].length; x < COLS - rotatedShape[0].length + 1; x++) {
+                        if (gameState.ai.checkCollision(x, 0, rotatedShape)) {
+                            continue;
+                        }
+
+                        // Simulate hard drop
+                        let y = 0;
+                        while (!gameState.ai.checkCollision(x, y + 1, rotatedShape)) {
+                            y++;
+                        }
+                        
+                        // Create a temporary board for evaluation
+                        const tempBoard = JSON.parse(JSON.stringify(board));
+                        rotatedShape.forEach((row, rowY) => {
+                            row.forEach((value, colX) => {
+                                if (value) {
+                                    if (y + rowY >= 0 && y + rowY < ROWS && x + colX >= 0 && x + colX < COLS) {
+                                        tempBoard[y + rowY][x + colX] = 1;
+                                    }
+                                }
+                            });
+                        });
+                        
+                        const score = evaluateBoard(tempBoard);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = { x, y, shape: rotatedShape };
+                        }
+                    }
+                }
+                return bestMove;
+            }
+
+            function evaluateBoard(board) {
+                let score = 0;
+                let clearedLines = 0;
+                let holes = 0;
+                let aggregateHeight = 0;
+                let bumpiness = 0;
+                
+                const heights = new Array(COLS).fill(0);
+                
+                for(let col = 0; col < COLS; col++) {
+                    let colHeight = 0;
+                    let foundBlock = false;
+                    for(let row = 0; row < ROWS; row++) {
+                        if (board[row][col] !== 0) {
+                            if (!foundBlock) {
+                                colHeight = ROWS - row;
+                                foundBlock = true;
+                            }
+                            if (board[row][col] === 0) { // Hole
+                                holes++;
+                            }
+                        }
+                    }
+                    heights[col] = colHeight;
+                }
+
+                // Aggregate height
+                aggregateHeight = heights.reduce((sum, h) => sum + h, 0);
+
+                // Bumpiness
+                for (let i = 0; i < COLS - 1; i++) {
+                    bumpiness += Math.abs(heights[i] - heights[i+1]);
+                }
+                
+                // Lines cleared
+                let tempBoard = JSON.parse(JSON.stringify(board));
+                for (let row = ROWS - 1; row >= 0; row--) {
+                    if (tempBoard[row].every(cell => cell !== 0)) {
+                        clearedLines++;
+                    }
+                }
+                
+                // Weighting factors
+                const a = -0.510066; // Aggregate height
+                const b = 0.760666;  // Lines cleared
+                const c = -0.35663;  // Holes
+                const d = -0.184483; // Bumpiness
+
+                score = a * aggregateHeight + b * clearedLines + c * holes + d * bumpiness;
+                return score;
+            }
+
+            function showMessage(text, duration, element) {
+                element.textContent = text;
+                element.style.display = 'block';
+                clearTimeout(element.timer);
+                element.timer = setTimeout(() => {
+                    element.style.display = 'none';
+                }, duration);
+            }
+
+            // Fungsi untuk memformat papan dan petua
+            async function getGeminiTip() {
+                if (gameState.state !== 'playing' || gameState.isRequestingTip) return;
+
+                gameState.isRequestingTip = true;
+                loadingMessage.style.display = 'block';
+
+                const playerBoard = gameState.player.board;
+                const nextPiece = gameState.commonPieceQueue[0];
+                const currentPiece = gameState.player.currentPiece;
+                
+                // Mengambil posisi balok semasa dari papan permainan
+                let piecePosition = '';
+                currentPiece.shape.forEach((row, y) => {
+                    row.forEach((value, x) => {
+                        if (value) {
+                            piecePosition += `(${gameState.player.currentX + x}, ${gameState.player.currentY + y}) `;
+                        }
+                    });
+                });
+
+                // Menukar papan permainan kepada format teks yang boleh dibaca AI
+                let boardText = '';
+                for(let r = 0; r < ROWS; r++) {
+                    for(let c = 0; c < COLS; c++) {
+                        boardText += playerBoard[r][c] ? '1' : '0';
+                    }
+                    boardText += '\n';
+                }
+
+                const prompt = `Saya sedang bermain Tetris. Papan permainan semasa saya adalah seperti berikut (1 = balok, 0 = kosong):
+${boardText}
+Kepingan semasa saya adalah jenis ${JSON.stringify(currentPiece.shape)}.
+Kepingan seterusnya adalah jenis ${JSON.stringify(nextPiece.shape)}.
+Kepingan semasa berada di posisi (${gameState.player.currentX}, ${gameState.player.currentY}).
+Apa petua terbaik yang boleh anda berikan kepada saya untuk mengelakkan kekalahan dan mendapatkan skor yang lebih tinggi? Berikan jawapan ringkas dalam satu perenggan.`;
+
+                try {
+                    const apiKey = "";
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                    const payload = {
+                        contents: [{ parts: [{ text: prompt }] }],
+                        systemInstruction: {
+                            parts: [{ text: "Anda adalah pakar strategi Tetris. Beri petua ringkas dan berkesan untuk pemain." }]
+                        }
+                    };
+
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    
+                    const tipText = result?.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, saya tidak dapat memberikan petua sekarang.";
+                    tipModalContent.textContent = tipText;
+                    loadingMessage.style.display = 'none';
+                    tipModal.style.display = 'block';
+
+                    // Jeda permainan semasa modal terbuka
+                    gameState.state = 'paused';
+
+                } catch (error) {
+                    console.error("Ralat Gemini API:", error);
+                    loadingMessage.style.display = 'none';
+                    tipModalContent.textContent = "Gagal mendapatkan petua. Sila cuba lagi.";
+                    tipModal.style.display = 'block';
+                    gameState.state = 'paused';
+                } finally {
+                    gameState.isRequestingTip = false;
+                }
+            }
+
+            function closeTipModal() {
+                tipModal.style.display = 'none';
+                if (gameState.state === 'paused') {
+                    gameState.state = 'playing';
+                    gameLoop(gameState.lastTime); // Sambung semula gelung permainan
+                }
+            }
+
+            function gameLoop(time) {
+                if (gameState.state !== 'playing') return;
+
+                const deltaTime = time - gameState.lastTime;
+                gameState.lastTime = time;
+                
+                // Player drop
+                gameState.player.dropCounter += deltaTime;
+                if (gameState.player.dropCounter > gameState.player.dropInterval) {
+                    gameState.player.dropPiece();
+                    gameState.player.dropCounter = 0;
+                }
+
+                // AI drop
+                gameState.ai.dropCounter += deltaTime;
+                if (gameState.ai.dropCounter > gameState.ai.dropInterval) {
+                    aiMove();
+                    gameState.ai.dropCounter = 0;
+                }
+                
+                // Update UI
+                playerScoreElement.textContent = `Skor: ${gameState.player.score}`;
+                playerLinesElement.textContent = `Garis: ${gameState.player.lines}`;
+
+                gameState.player.draw();
+                gameState.ai.draw();
+
+                requestAnimationFrame(gameLoop);
+            }
+
+            function startGame() {
+                gameState.state = 'playing';
+                gameState.lastTime = 0;
+                
+                // Reset common queue
+                gameState.commonPieceQueue = [];
+                for(let i = 0; i < 3; i++) {
+                    gameState.commonPieceQueue.push(new TetrisGame(null, null, false).getRandomPiece());
+                }
+
+                gameState.player = new TetrisGame(playerCanvas, playerCtx, false);
+                gameState.player.createBoard();
+                gameState.player.newPiece(gameState.commonPieceQueue.shift());
+
+                gameState.ai = new TetrisGame(aiCanvas, aiCtx, true);
+                gameState.ai.createBoard();
+                gameState.ai.newPiece(gameState.commonPieceQueue.shift());
+
+                drawNextPiece();
+                messageElement.style.display = 'none';
+                startButton.style.display = 'none';
+                geminiTipButton.style.display = 'block';
+                
+                gameLoop(0);
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (gameState.state !== 'playing') return;
+
+                if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+                    if (!gameState.player.checkCollision(gameState.player.currentX - 1, gameState.player.currentY, gameState.player.currentPiece.shape)) {
+                        gameState.player.currentX--;
+                    }
+                } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+                    if (!gameState.player.checkCollision(gameState.player.currentX + 1, gameState.player.currentY, gameState.player.currentPiece.shape)) {
+                        gameState.player.currentX++;
+                    }
+                } else if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') {
+                    gameState.player.dropPiece();
+                } else if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
+                    gameState.player.rotatePiece();
+                } else if (e.key === ' ' || e.key.toLowerCase() === 'space') {
+                    gameState.player.hardDrop();
+                }
+            });
+
+            startButton.addEventListener('click', startGame);
+            geminiTipButton.addEventListener('click', getGeminiTip);
+            closeTipModalButton.addEventListener('click', closeTipModal);
+        });
+    </script>
+</body>
+</html>
